@@ -190,7 +190,7 @@ public class AiPromptFactoryTest {
     String instructions = prompt.getDefaultAiAssistantInstructions();
     assertTrue(instructions.contains("# Role\n\nYou are a concern reviewer."));
     assertTrue(instructions.contains("# Task\n\nReassess every supplied concern"));
-    assertTrue(instructions.contains("# Mandatory Rules\n\nReturn exactly one update"));
+    assertTrue(instructions.contains("# Mandatory Rules\n\n- Return exactly one update"));
     assertTrue(instructions.contains("# MANDATORY Response Format\n\nReturn only JSON"));
   }
 
@@ -220,7 +220,7 @@ public class AiPromptFactoryTest {
     String instructions = prompt.getDefaultAiAssistantInstructions();
     assertTrue(instructions.contains("# Role\n\nReview code quality concerns only."));
     assertTrue(instructions.contains("# Task\n\nReassess every supplied concern"));
-    assertTrue(instructions.contains("# Mandatory Rules\n\nReturn exactly one update"));
+    assertTrue(instructions.contains("# Mandatory Rules\n\n- Return exactly one update"));
     assertTrue(instructions.contains("# MANDATORY Response Format\n\nReturn only JSON"));
     assertTrue(instructions.contains("Return exactly one update for every supplied concern"));
     assertTrue(instructions.contains("# Current AI Review Condition"));
@@ -257,7 +257,7 @@ public class AiPromptFactoryTest {
     String instructions = prompt.getDefaultAiAssistantInstructions();
     assertTrue(instructions.contains("# Role\n\n" + commitMessageRole));
     assertTrue(instructions.contains("# Task\n\nReassess every supplied concern"));
-    assertTrue(instructions.contains("# Mandatory Rules\n\nReturn exactly one update"));
+    assertTrue(instructions.contains("# Mandatory Rules\n\n- Return exactly one update"));
     assertTrue(instructions.contains("# MANDATORY Response Format\n\nReturn only JSON"));
     assertTrue(instructions.contains("Return exactly one update for every supplied concern"));
     assertFalse(instructions.contains("candidate issues that may deserve"));
