@@ -65,7 +65,7 @@ public class AiPromptReviewCommitMessage extends AiPromptReview implements IAiPr
     instructions.addAll(
         List.of(
             resolveCommitMessageInstructions(commitMessageSection("Role")),
-            joinWithNewLine(
+            joinWithDoubleNewLine(
                 new ArrayList<>(
                     List.of(
                         reviewSection("Mandatory Rules"),
