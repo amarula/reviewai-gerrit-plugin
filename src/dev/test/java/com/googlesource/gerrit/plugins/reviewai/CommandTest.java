@@ -1211,8 +1211,13 @@ public class CommandTest extends OpenAiLangChainReviewTestBase {
     Assert.assertTrue(
         reviewMessage.indexOf(expectedTitles.get(1))
             < reviewMessage.indexOf(expectedTitles.get(2)));
-    Assert.assertTrue(reviewMessage.contains("Review the following Patch Set:  ` ` `"));
-    Assert.assertTrue(reviewMessage.contains("Review the following Commit Message:  ` ` `"));
+    String[] expectedPromptFences =
+        getGson()
+            .fromJson(
+                readTestFile("__files/commands/showPromptsEscapedFences.json"), String[].class);
+    for (String expectedPromptFence : expectedPromptFences) {
+      Assert.assertTrue(reviewMessage.contains(expectedPromptFence));
+    }
     Assert.assertTrue(reviewMessage.contains("Subject: Minor fixes"));
     Assert.assertTrue(reviewMessage.contains("diff --git a/test_file_1.py b/test_file_1.py"));
     String codeFence = TextUtils.CODE_DELIMITER;
