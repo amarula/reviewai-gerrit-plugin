@@ -79,10 +79,11 @@ public class ProjectInstructionsAppender {
     return new ProjectSkillInstructions(gitRepoFiles)
         .load(change, name)
         .map(
-            guidance ->
+            skill ->
                 systemInstructions
                     + "\n\n"
-                    + AiPromptSections.buildSection("Project " + name + " guidance", guidance))
+                    + AiPromptSections.buildSection(
+                        "Project " + name + " guidance", skill.content()))
         .orElse(systemInstructions);
   }
 }

@@ -18,6 +18,7 @@ package com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.
 
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.api.gerrit.GerritChange;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.api.git.GitRepoFiles;
+import dev.langchain4j.skills.Skill;
 import java.io.FileNotFoundException;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +45,7 @@ public final class ProjectSkillInstructions {
     this.gitRepoFiles = gitRepoFiles;
   }
 
-  public Optional<String> load(GerritChange change, String name) {
+  public Optional<Skill> load(GerritChange change, String name) {
     if (name == null || !name.matches("[a-z0-9]+(?:-[a-z0-9]+)*")) {
       throw new IllegalArgumentException("Invalid project skill name: " + name);
     }
@@ -73,7 +74,12 @@ public final class ProjectSkillInstructions {
         throw new IllegalArgumentException("Missing skill instructions");
       }
       int start = body.getSourceSpans().getFirst().getInputIndex();
-      return Optional.of(markdown.substring(start).strip());
+      return Optional.of(
+          Skill.builder()
+              .name(name)
+              .description(description.getFirst())
+              .content(markdown.substring(start).strip())
+              .build());
     } catch (FileNotFoundException e) {
       log.debug("No project skill at {} for {}", path, change.getFullChangeId());
     } catch (IllegalArgumentException e) {

@@ -102,6 +102,23 @@ public class ProjectInstructionsAppenderTest {
   }
 
   @Test
+  public void loadsProjectSkillMetadataAndInstructions() throws Exception {
+    var expected = JsonParser.parseString(projectResource("skill-metadata.json")).getAsJsonArray();
+    var skills = new ProjectSkillInstructions(files);
+    for (var item : expected) {
+      var entry = item.getAsJsonObject();
+      when(files.getFileContent(change, SKILL_PATH))
+          .thenReturn(projectResource(entry.get("source").getAsString()));
+
+      var skill = skills.load(change, entry.get("name").getAsString()).orElseThrow();
+
+      assertEquals(entry.get("name").getAsString(), skill.name());
+      assertEquals(entry.get("description").getAsString(), skill.description());
+      assertEquals(projectResource(entry.get("body").getAsString()).strip(), skill.content());
+    }
+  }
+
+  @Test
   public void missingSkillPreservesExistingPrompt() throws Exception {
     when(files.getFileContent(change, SKILL_PATH)).thenThrow(new FileNotFoundException(SKILL_PATH));
 
