@@ -1,1 +1,5 @@
-Review the following Commit Message: ```%s```
+Review the following Commit Message:
+
+```
+%s
+```
