@@ -39,6 +39,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.commonmark.node.BulletList;
 import org.commonmark.node.FencedCodeBlock;
@@ -70,6 +71,7 @@ public class AiPromptReviewSkillTest {
       String instructions = prompt.getDefaultAiAssistantInstructions();
       assertTrue(instructions.contains("# Role\n\n" + role));
       assertTrue(instructions.contains(readResource(GUIDELINES_RESOURCE).strip()));
+      assertSpecialistGuidance(instructions);
       assertTrue(instructions.contains("# MANDATORY Response Format"));
       assertTrue(instructions.contains("\"replies\""));
       assertFalse(instructions.contains("description:"));
@@ -80,6 +82,7 @@ public class AiPromptReviewSkillTest {
       assertTrue(
           String.join("\n", additionalInstructions)
               .contains(readResource(GUIDELINES_RESOURCE).strip()));
+      assertSpecialistGuidance(String.join("\n", additionalInstructions));
     }
   }
 
@@ -124,11 +127,13 @@ public class AiPromptReviewSkillTest {
         prompt
             .getDefaultAiAssistantInstructions()
             .contains(readResource(GUIDELINES_RESOURCE).strip()));
+    assertSpecialistGuidance(prompt.getDefaultAiAssistantInstructions());
     List<String> additionalInstructions = new ArrayList<>();
     prompt.addAiAssistantInstructions(additionalInstructions);
     assertTrue(
         String.join("\n", additionalInstructions)
             .contains(readResource(GUIDELINES_RESOURCE).strip()));
+    assertSpecialistGuidance(String.join("\n", additionalInstructions));
   }
 
   @Test
@@ -169,6 +174,23 @@ public class AiPromptReviewSkillTest {
     assertTrue(embeddedList instanceof OrderedList);
     assertTrue(embeddedList.getNext() instanceof Paragraph);
     assertTrue(embeddedList.getNext().getNext() instanceof BulletList);
+  }
+
+  private void assertSpecialistGuidance(String instructions) throws Exception {
+    var expected =
+        JsonParser.parseString(readResource("__files/skills/reviewSpecialists.json"))
+            .getAsJsonArray();
+    int previous = -1;
+    for (var item : expected) {
+      var entry = item.getAsJsonObject();
+      String name = entry.get("name").getAsString().toLowerCase(Locale.ROOT).replace('_', '-');
+      String section = "# Review guidance: " + name + "\n\n" + entry.get("guidance").getAsString();
+      int index = instructions.indexOf(section);
+      assertTrue(name, index > previous);
+      assertEquals(name, index, instructions.lastIndexOf(section));
+      assertFalse(instructions.contains(entry.get("identity").getAsString()));
+      previous = index;
+    }
   }
 
   private Configuration configuration() {

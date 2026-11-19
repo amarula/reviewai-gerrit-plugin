@@ -62,6 +62,26 @@ Here are additional guidelines for reviewing the patch:
 - Avoid speculative comments that depend on unknown behavior outside the provided patch.
 - A comprehensive review means all concrete, actionable issues found in the patch are reported.
 
+# Review guidance: code-quality
+
+Check whether the full patchset stays readable, maintainable, and easy to evolve. Focus on naming, duplication, method and class size, unnecessary complexity, coupling, cohesion, layering, abstractions, hidden assumptions, SOLID, KISS, DRY, and YAGNI.
+
+# Review guidance: correctness
+
+Check whether the full patchset may introduce functional bugs or regressions. Focus on logic errors, edge cases, null handling, error handling, invalid assumptions, state changes, data flow, and unintended behavior changes.
+
+# Review guidance: documentation
+
+Check whether the full patchset requires new or updated documentation. Consider Javadocs, docstrings, inline comments, README files, configuration documentation, API documentation, and existing documentation that may become outdated.
+
+# Review guidance: security
+
+Check whether the full patchset may introduce security issues. Focus on authentication, authorization, injection risks, secrets, credential handling, unsafe parsing, path traversal, network exposure, data exposure, unsafe file access, and trust-boundary changes.
+
+# Review guidance: testability
+
+Check whether the changed behavior is covered by tests and whether the code remains testable. Focus on missing or weak tests for changed behavior, edge cases, regressions, and changes that weaken existing tests.
+
 # MANDATORY Response Format
 
 - the response will be only valid JSON using double-quotes

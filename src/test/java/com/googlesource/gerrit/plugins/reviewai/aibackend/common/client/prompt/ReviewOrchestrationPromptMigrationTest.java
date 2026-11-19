@@ -18,6 +18,7 @@ package com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt;
 
 import static com.googlesource.gerrit.plugins.reviewai.utils.GsonUtils.getGson;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -36,6 +37,7 @@ import com.googlesource.gerrit.plugins.reviewai.aibackend.common.model.review.Re
 import com.googlesource.gerrit.plugins.reviewai.config.Configuration;
 import com.googlesource.gerrit.plugins.reviewai.config.Configuration.AgentSpecializationLevel;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.Rule;
@@ -72,6 +74,21 @@ public class ReviewOrchestrationPromptMigrationTest {
             ? new AiPromptReviewAgentRouter(mock(Configuration.class))
                 .getDefaultAiAssistantInstructions()
             : prompt().getDefaultAiAssistantInstructions());
+  }
+
+  @Test
+  public void stageInstructionsDoNotIncludeGeneralSpecialistGuidance() throws Exception {
+    String instructions;
+    if (reviewer.equals("router")) {
+      instructions =
+          new AiPromptReviewAgentRouter(mock(Configuration.class))
+              .getDefaultAiAssistantInstructions();
+    } else {
+      List<String> additional = new ArrayList<>();
+      prompt().addAiAssistantInstructions(additional);
+      instructions = String.join("\n\n", additional);
+    }
+    assertFalse(instructions.contains("# Review guidance: "));
   }
 
   @Test

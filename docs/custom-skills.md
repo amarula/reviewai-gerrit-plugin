@@ -6,6 +6,13 @@ bundled request text.
 
 For plugin settings such as `agentSpecializationLevel`, see [Configuration](configuration.md).
 
+Single-agent and scoped code reviews include the bundled `code-quality`, `correctness`,
+`documentation`, `security`, and `testability` guidance in their initial instructions. Each skill
+appears once under a named review guidance section. Specialist agent identities are added only
+when constructing specialized agents. Commit-message reviewers, routers, and collectors do not
+receive these additional sections. Project-specific specialist guidance retains the scope described
+below.
+
 ## Project Skill Guidance
 
 To add project-specific guidance to single-agent code reviews, commit
