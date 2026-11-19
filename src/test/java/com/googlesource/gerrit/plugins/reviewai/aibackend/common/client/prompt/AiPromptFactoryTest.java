@@ -498,11 +498,10 @@ public class AiPromptFactoryTest {
 
     String instructions = prompt.getDefaultAiAssistantInstructions();
 
-    assertTrue(
-        instructions.contains("RULE #1: " + ReviewAgentSkills.section("code-review", "History")));
+    assertTrue(instructions.contains("1. " + ReviewAgentSkills.section("code-review", "History")));
     assertFalse(instructions.contains(ReviewAgentSkills.section("code-review", "Patch Scope")));
-    assertTrue(instructions.contains("RULE #2: First directive"));
-    assertTrue(instructions.contains("RULE #3: Second directive"));
+    assertTrue(instructions.contains("2. First directive"));
+    assertTrue(instructions.contains("3. Second directive"));
   }
 
   @Test
@@ -520,10 +519,9 @@ public class AiPromptFactoryTest {
 
     assertFalse(
         instructions.contains(ReviewAgentSkills.section("code-review", "On-demand Context")));
-    assertTrue(
-        instructions.contains("RULE #1: " + ReviewAgentSkills.section("code-review", "History")));
-    assertTrue(instructions.contains("RULE #2: First directive"));
-    assertTrue(instructions.contains("RULE #3: Second directive"));
+    assertTrue(instructions.contains("1. " + ReviewAgentSkills.section("code-review", "History")));
+    assertTrue(instructions.contains("2. First directive"));
+    assertTrue(instructions.contains("3. Second directive"));
   }
 
   @Test
@@ -550,10 +548,10 @@ public class AiPromptFactoryTest {
                 config, changeSetData, patchSetEventChange(), mock(ICodeContextPolicy.class))
             .getDefaultAiAssistantInstructions();
 
-    assertTrue(patchSetInstructions.contains("RULE #3: First directive"));
-    assertTrue(patchSetInstructions.contains("RULE #4: Second directive"));
-    assertTrue(commitMessageInstructions.contains("RULE #2: First directive"));
-    assertTrue(commitMessageInstructions.contains("RULE #3: Second directive"));
+    assertTrue(patchSetInstructions.contains("3. First directive"));
+    assertTrue(patchSetInstructions.contains("4. Second directive"));
+    assertTrue(commitMessageInstructions.contains("2. First directive"));
+    assertTrue(commitMessageInstructions.contains("3. Second directive"));
   }
 
   @Test
