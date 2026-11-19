@@ -42,9 +42,9 @@ import com.googlesource.gerrit.plugins.reviewai.config.Configuration;
 import com.googlesource.gerrit.plugins.reviewai.settings.AiProviderType;
 import com.googlesource.gerrit.plugins.reviewai.settings.Settings;
 import com.googlesource.gerrit.plugins.reviewai.web.model.AiReviewHistoryInfo;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -179,6 +179,16 @@ public class SpecializedReviewCollectorsTest {
       client.askCollector(new ChangeSetData(1), change(), topicPatchSet(), topicSourceFindings());
 
       assertTrue(client.verificationOverlapped.get());
+      assertEquals(3, client.inputs.size());
+      assertEquals(
+          2L,
+          client.stages.stream()
+              .filter(stage -> stage == ReviewAssistantStage.REVIEW_SPECIALIZED_VERIFICATION)
+              .count());
+      assertEquals(2, client.verificationInputs.size());
+      assertEquals(
+          Set.of("reviewai-topic-change-1", "reviewai-topic-change-2"),
+          Set.copyOf(client.verificationConversationSuffixes));
     } finally {
       executor.shutdownNow();
     }
@@ -616,10 +626,11 @@ public class SpecializedReviewCollectorsTest {
   }
 
   private static class RecordingCollectorClient extends LangChainSpecializedAgentReviewClient {
-    private final List<ReviewAssistantStage> stages = new ArrayList<>();
-    private final List<String> inputs = new ArrayList<>();
-    private final List<String> verificationInputs = new ArrayList<>();
-    private final List<String> verificationConversationSuffixes = new ArrayList<>();
+    // Collector and verification stages record calls from multiple worker threads.
+    private final List<ReviewAssistantStage> stages = new CopyOnWriteArrayList<>();
+    private final List<String> inputs = new CopyOnWriteArrayList<>();
+    private final List<String> verificationInputs = new CopyOnWriteArrayList<>();
+    private final List<String> verificationConversationSuffixes = new CopyOnWriteArrayList<>();
     private String verificationInput;
     private ReviewAssistantStage failingStage;
     private boolean historicalRepeated;
