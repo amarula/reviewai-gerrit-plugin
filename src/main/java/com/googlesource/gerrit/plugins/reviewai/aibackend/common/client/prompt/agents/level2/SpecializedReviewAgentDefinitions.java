@@ -18,6 +18,7 @@ package com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.
 
 import static com.googlesource.gerrit.plugins.reviewai.utils.GsonUtils.getGson;
 
+import com.google.common.base.CaseFormat;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.skills.ReviewAgentSkills;
 import com.googlesource.gerrit.plugins.reviewai.utils.FileUtils;
 import java.io.InputStreamReader;
@@ -58,7 +59,10 @@ public final class SpecializedReviewAgentDefinitions {
             new SpecializedReviewAgentDefinition(
                 SpecializedReviewAgentDefinition.normalizeName(skill.name()),
                 skill.description(),
-                skill.content());
+                "You are Review"
+                    + CaseFormat.LOWER_HYPHEN.to(CaseFormat.UPPER_CAMEL, skill.name())
+                    + "Agent. "
+                    + skill.content());
         definitions.put(definition.normalizedName(), definition);
       }
     } catch (Exception e) {
