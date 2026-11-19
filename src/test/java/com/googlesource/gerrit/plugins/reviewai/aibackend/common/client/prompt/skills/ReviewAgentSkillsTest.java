@@ -70,7 +70,7 @@ public class ReviewAgentSkillsTest {
   }
 
   @Test
-  public void specialistSkillsPreserveIdentityDescriptionAndInstructions() throws Exception {
+  public void specialistSkillsSeparateReusableGuidanceFromAgentIdentity() throws Exception {
     var expected =
         JsonParser.parseString(readResource("__files/skills/reviewSpecialists.json"))
             .getAsJsonArray();
@@ -82,7 +82,11 @@ public class ReviewAgentSkillsTest {
               .orElseThrow();
       assertEquals(entry.get("name").getAsString(), actual.getName());
       assertEquals(entry.get("short_description").getAsString(), actual.getShortDescription());
-      assertEquals(entry.get("instructions").getAsString().strip(), actual.getInstructions());
+      assertEquals(
+          entry.get("identity").getAsString() + " " + entry.get("guidance").getAsString(),
+          actual.getInstructions());
+      var skill = ReviewAgentSkills.load(actual.skillName());
+      assertEquals(entry.get("guidance").getAsString(), skill.content());
       assertTrue(actual.isValid());
     }
   }
