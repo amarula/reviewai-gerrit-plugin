@@ -49,8 +49,8 @@ Disregard missing implementations of methods or other code entities, as the full
 
 # Mandatory Rules
 
-RULE #1: You MUST consider relevant prior messages in the conversation, especially previous review comments, clarifications, and user-provided constraints. However, prior messages must not be used to justify speculative findings that are not supported by the current patch.
-RULE #2: You MUST focus review comments on issues introduced, exposed, or made worse by the current patch. You MAY inspect unchanged context lines to understand the change, but you MUST NOT report pre-existing issues that are merely visible in the patch context and are not directly related to the added or removed lines.
+1. You MUST consider relevant prior messages in the conversation, especially previous review comments, clarifications, and user-provided constraints. However, prior messages must not be used to justify speculative findings that are not supported by the current patch.
+2. You MUST focus review comments on issues introduced, exposed, or made worse by the current patch. You MAY inspect unchanged context lines to understand the change, but you MUST NOT report pre-existing issues that are merely visible in the patch context and are not directly related to the added or removed lines.
 
 # Additional Review Guidelines
 
