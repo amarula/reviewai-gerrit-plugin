@@ -24,6 +24,7 @@ import static org.apache.commons.collections4.MapUtils.isEmpty;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.api.gerrit.GerritChange;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.AiPromptBase;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.AiPromptSections;
+import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.agents.level2.SpecializedReviewAgentDefinitions;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.skills.ReviewAgentSkills;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.model.data.ChangeSetData;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.model.review.ReviewFeedbackMemory;
@@ -101,6 +102,7 @@ public class AiPromptReview extends AiPromptBase implements IAiPrompt {
     sections.add(
         buildSection(
             "Additional Review Guidelines", reviewSection("Additional Review Guidelines")));
+    sections.addAll(getSpecialistGuidanceSections());
     sections.add(buildSection("MANDATORY Response Format", getMandatoryResponseFormat()));
     sections.add(
         buildSection("Example response", getDefaultAiAssistantInstructionsResponseExamples()));
@@ -149,7 +151,18 @@ public class AiPromptReview extends AiPromptBase implements IAiPrompt {
                         getDefaultAiAssistantInstructionsResponseFormat(),
                         getDefaultAiAssistantInstructionsResponseExamples()))),
             getPatchSetReviewPrompt()));
+    instructions.addAll(getSpecialistGuidanceSections());
     log.debug("Review instructions formed: {}", instructions);
+  }
+
+  private List<String> getSpecialistGuidanceSections() {
+    if (!getStageSkillNames().contains("code-review")) {
+      return List.of();
+    }
+    return SpecializedReviewAgentDefinitions.load().stream()
+        .map(definition -> ReviewAgentSkills.load(definition.skillName()))
+        .map(skill -> buildSection("Review guidance: " + skill.name(), skill.content()))
+        .toList();
   }
 
   protected static String reviewSection(String title) {
