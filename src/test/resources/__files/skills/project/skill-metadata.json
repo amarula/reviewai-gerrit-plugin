@@ -1,0 +1,14 @@
+[
+  {
+    "source": "code-review.md",
+    "name": "code-review",
+    "description": "Additional code review guidance for this project.",
+    "body": "guidance.md"
+  },
+  {
+    "source": "alternate-code-review.md",
+    "name": "code-review",
+    "description": "Additional review guidance for another project or branch revision.",
+    "body": "alternate-guidance.md"
+  }
+]
