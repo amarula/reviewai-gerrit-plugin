@@ -95,18 +95,29 @@ public class TextUtils extends StringUtils {
 
   public static List<String> getNumberedList(
       List<String> components, String prefix, String postfix) {
-    return IntStream.range(0, components.size())
-        .mapToObj(
-            i ->
-                Optional.ofNullable(prefix).orElse("")
-                    + (i + 1)
-                    + Optional.ofNullable(postfix).orElse(". ")
-                    + components.get(i))
-        .collect(Collectors.toList());
+    return getNumberedList(components, prefix, postfix, false);
   }
 
   public static List<String> getNumberedList(List<String> components) {
-    return getNumberedList(components, null, null);
+    return getNumberedList(components, null, null, true);
+  }
+
+  private static List<String> getNumberedList(
+      List<String> components, String prefix, String postfix, boolean indentContinuationLines) {
+    return IntStream.range(0, components.size())
+        .mapToObj(
+            i -> {
+              String marker =
+                  Optional.ofNullable(prefix).orElse("")
+                      + (i + 1)
+                      + Optional.ofNullable(postfix).orElse(". ");
+              String content = String.valueOf(components.get(i));
+              if (indentContinuationLines) {
+                content = content.replaceAll("\\R", "\n" + " ".repeat(marker.length()));
+              }
+              return marker + content;
+            })
+        .collect(Collectors.toList());
   }
 
   public static String sortTextLines(String value) {

@@ -19,12 +19,14 @@ package com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import com.google.gson.JsonParser;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.api.gerrit.GerritChange;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.AiPromptFactory;
 import com.googlesource.gerrit.plugins.reviewai.aibackend.common.client.prompt.agents.level1.patchset.AiPromptReviewCode;
@@ -38,6 +40,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.commonmark.node.BulletList;
+import org.commonmark.node.FencedCodeBlock;
+import org.commonmark.node.ListItem;
+import org.commonmark.node.OrderedList;
+import org.commonmark.node.Paragraph;
+import org.commonmark.parser.Parser;
 import org.junit.Test;
 
 public class AiPromptReviewSkillTest {
@@ -121,6 +129,46 @@ public class AiPromptReviewSkillTest {
     assertTrue(
         String.join("\n", additionalInstructions)
             .contains(readResource(GUIDELINES_RESOURCE).strip()));
+  }
+
+  @Test
+  public void numberedRulesPreserveMultilineDirectivesAsMarkdownListItems() throws Exception {
+    var fixture =
+        JsonParser.parseString(readResource("__files/skills/markdown-rule-directives.json"))
+            .getAsJsonObject();
+    List<String> directives = new ArrayList<>();
+    fixture.getAsJsonArray("directives").forEach(value -> directives.add(value.getAsString()));
+    Configuration config = configuration();
+    when(config.getDirective()).thenReturn(directives);
+    var prompt =
+        new AiPromptReview(
+            config, new ChangeSetData(1), mock(GerritChange.class), mock(ICodeContextPolicy.class));
+
+    String rules = prompt.getAiAssistantInstructionsReview();
+    var document = Parser.builder().build().parse(rules);
+    assertTrue(document.getFirstChild() instanceof OrderedList);
+    var list = document.getFirstChild();
+    assertNull(list.getNext());
+    int itemCount = 0;
+    for (var item = list.getFirstChild(); item != null; item = item.getNext()) {
+      assertTrue(item instanceof ListItem);
+      itemCount++;
+    }
+    assertEquals(10, itemCount);
+    var firstDirective = list.getFirstChild().getNext().getNext();
+    assertTrue(firstDirective.getFirstChild().getNext() instanceof BulletList);
+    assertTrue(list.getLastChild().getLastChild() instanceof FencedCodeBlock);
+    var code = (FencedCodeBlock) list.getLastChild().getLastChild();
+    assertEquals(fixture.get("expected_code").getAsString(), code.getLiteral());
+    assertTrue(rules.contains("10. " + directives.getLast().lines().findFirst().orElseThrow()));
+
+    List<String> additionalInstructions = new ArrayList<>();
+    prompt.addReviewInstructions(additionalInstructions);
+    var embeddedList =
+        Parser.builder().build().parse(additionalInstructions.getFirst()).getFirstChild().getNext();
+    assertTrue(embeddedList instanceof OrderedList);
+    assertTrue(embeddedList.getNext() instanceof Paragraph);
+    assertTrue(embeddedList.getNext().getNext() instanceof BulletList);
   }
 
   private Configuration configuration() {

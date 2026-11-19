@@ -1,0 +1,13 @@
+{
+  "directives": [
+    "Use these review conventions:\n\n- Report concrete failures.\n- Explain the triggering condition.\n\nKeep each finding actionable.",
+    "Respect the configured review scope.",
+    "Preserve exact file paths.",
+    "Cite the changed lines when known.",
+    "Avoid duplicate findings.",
+    "Consider the supplied review history.",
+    "Explain the consequence of each issue.",
+    "Preserve indentation in this example:\n\n```java\n  return result;\n```"
+  ],
+  "expected_code": "  return result;\n"
+}

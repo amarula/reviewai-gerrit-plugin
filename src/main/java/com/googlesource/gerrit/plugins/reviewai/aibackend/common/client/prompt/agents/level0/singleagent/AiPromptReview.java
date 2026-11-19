@@ -37,8 +37,6 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class AiPromptReview extends AiPromptBase implements IAiPrompt {
-  private static final String RULE_NUMBER_PREFIX = "RULE #";
-
   private final ICodeContextPolicy codeContextPolicy;
 
   public AiPromptReview(
@@ -142,7 +140,7 @@ public class AiPromptReview extends AiPromptBase implements IAiPrompt {
   protected void addReviewInstructions(List<String> instructions) {
     instructions.addAll(
         List.of(
-            joinWithNewLine(
+            joinWithDoubleNewLine(
                 new ArrayList<>(
                     List.of(
                         reviewSection("Mandatory Rules"),
@@ -232,6 +230,6 @@ public class AiPromptReview extends AiPromptBase implements IAiPrompt {
       rules.addAll(config.getDirective());
     }
     log.debug("Rules used in the assistant: {}", rules);
-    return joinWithNewLine(getNumberedList(rules, RULE_NUMBER_PREFIX, COLON_SPACE));
+    return joinWithNewLine(getNumberedList(rules));
   }
 }
