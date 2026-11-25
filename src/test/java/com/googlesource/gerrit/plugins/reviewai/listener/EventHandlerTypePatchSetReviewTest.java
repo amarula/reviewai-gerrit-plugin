@@ -17,11 +17,17 @@
 package com.googlesource.gerrit.plugins.reviewai.listener;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import com.google.gerrit.entities.BranchNameKey;
+import com.google.gerrit.entities.Project;
 import com.google.gerrit.extensions.client.ChangeKind;
 import com.google.gerrit.server.data.AccountAttribute;
 import com.google.gerrit.server.data.PatchSetAttribute;
@@ -152,6 +158,15 @@ public class EventHandlerTypePatchSetReviewTest {
 
   @Test
   public void reviewsTopicBatchAsMergedReview() throws Exception {
+    assertReviewsTopicBatchAsMergedReview(false);
+  }
+
+  @Test
+  public void deferredReviewStillUsesTopicBatch() throws Exception {
+    assertReviewsTopicBatchAsMergedReview(true);
+  }
+
+  private void assertReviewsTopicBatchAsMergedReview(boolean deferredReview) throws Exception {
     Configuration config = mock(Configuration.class);
     ChangeSetData changeSetData = mock(ChangeSetData.class);
     GerritChange change = mock(GerritChange.class);
@@ -169,6 +184,8 @@ public class EventHandlerTypePatchSetReviewTest {
     when(config.getAiReviewPatchSet()).thenReturn(true);
     when(config.getAiReviewApplicableIf()).thenReturn("");
     when(config.getTopicPatchSetWaitMs()).thenReturn(0);
+    when(changeSetData.getForcedReview()).thenReturn(deferredReview);
+    when(changeSetData.getDeferredReview()).thenReturn(deferredReview);
     when(applicabilityChecker.isApplicable(change, "")).thenReturn(true);
     when(applicabilityChecker.isApplicable(relatedChange, "")).thenReturn(true);
     when(change.getPatchSetAttribute()).thenReturn(Optional.of(patchSet));
@@ -193,6 +210,67 @@ public class EventHandlerTypePatchSetReviewTest {
   }
 
   @Test
+  public void forcedReviewRunsAfterAutomaticTopicReview() throws Exception {
+    assertForcedReviewRunsAfterTopicReview(false);
+  }
+
+  @Test
+  public void forcedReviewRetriesAfterFailedTopicReview() throws Exception {
+    assertForcedReviewRunsAfterTopicReview(true);
+  }
+
+  private void assertForcedReviewRunsAfterTopicReview(boolean failInitialReview) throws Exception {
+    Configuration config = mock(Configuration.class);
+    ChangeSetData changeSetData = mock(ChangeSetData.class);
+    GerritChange change = mock(GerritChange.class);
+    PatchSetReviewer reviewer = mock(PatchSetReviewer.class);
+    GerritClient gerritClient = mock(GerritClient.class);
+    TopicPatchSetReviewCoordinator coordinator = new TopicPatchSetReviewCoordinator();
+    AiReviewApplicabilityChecker applicabilityChecker = mock(AiReviewApplicabilityChecker.class);
+    PatchSetAttribute patchSet = new PatchSetAttribute();
+    patchSet.kind = changeKind;
+
+    when(config.getAiReviewPatchSet()).thenReturn(true);
+    when(config.getAiReviewApplicableIf()).thenReturn("");
+    when(applicabilityChecker.isApplicable(change, "")).thenReturn(true);
+    when(change.getPatchSetAttribute()).thenReturn(Optional.of(patchSet));
+    when(change.getTopic()).thenReturn(Optional.of("topic"));
+    when(change.getProjectName()).thenReturn("project");
+    when(change.getBranchNameKey())
+        .thenReturn(BranchNameKey.create(Project.nameKey("project"), "refs/heads/main"));
+    when(change.getPatchSetEventKey()).thenReturn("project:main:change:1");
+
+    EventHandlerTypePatchSetReview handler =
+        new EventHandlerTypePatchSetReview(
+            config,
+            changeSetData,
+            change,
+            reviewer,
+            gerritClient,
+            coordinator,
+            applicabilityChecker,
+            true);
+
+    assertEquals(PreprocessResult.OK, handler.preprocessEvent());
+    if (failInitialReview) {
+      doThrow(new IllegalStateException()).doNothing().when(reviewer).review(change, true);
+      assertThrows(IllegalStateException.class, handler::processEvent);
+    } else {
+      handler.processEvent();
+    }
+    handler.processEvent();
+    verify(reviewer).review(change, true);
+
+    when(changeSetData.getForcedReview()).thenReturn(true);
+    assertEquals(PreprocessResult.OK, handler.preprocessEvent());
+    handler.processEvent();
+    handler.processEvent();
+
+    verify(reviewer, times(3)).review(change, true);
+    verifyNoMoreInteractions(reviewer);
+  }
+
+  @Test
   public void forcedTopicReviewQueriesTopicChanges() throws Exception {
     Configuration config = mock(Configuration.class);
     ChangeSetData changeSetData = mock(ChangeSetData.class);
@@ -210,6 +288,7 @@ public class EventHandlerTypePatchSetReviewTest {
 
     when(config.getAiReviewPatchSet()).thenReturn(true);
     when(config.getAiReviewApplicableIf()).thenReturn("");
+    when(changeSetData.getForcedReview()).thenReturn(true);
     when(changeSetData.getForcedTopicReview()).thenReturn(true);
     when(applicabilityChecker.isApplicable(change, "")).thenReturn(true);
     when(applicabilityChecker.isApplicable(relatedChange, "")).thenReturn(true);
@@ -233,5 +312,6 @@ public class EventHandlerTypePatchSetReviewTest {
 
     verify(gerritClient).getTopicChanges(change);
     verify(reviewer).reviewTopic(topicChanges, false);
+    verify(coordinator, never()).awaitBatch(change, 0);
   }
 }
