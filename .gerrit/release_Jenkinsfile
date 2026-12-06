@@ -25,8 +25,15 @@ node('android-build') {
     final def GERRIT_TAGS = GERRIT_REF_TAGS?.trim() ?: 'v3.14.0'
     final def gerritVersions = GERRIT_TAGS.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
 
-    final def options = ['dockerImage': dockerImage, branch: "${BRANCH}", 'history': true,
-        intermediateDocker: false, proxyCache: false]
+    final def options = [
+        'dockerImage': dockerImage,
+        branch: "${BRANCH}",
+        'history': true,
+        intermediateDocker: false,
+        proxyCache: false,
+        cleanUp: false,
+        preBuildCleanUp: false
+    ]
 
     def isTag = false
     def tagCommitish = ''
