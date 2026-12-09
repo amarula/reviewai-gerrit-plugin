@@ -88,7 +88,8 @@ public class EventHandlerTypePatchSetReview implements IEventHandlerType {
       return;
     }
     // Deferred CI reviews also set forcedReview and must retain automatic topic batching.
-    if (changeSetData.getForcedReview() && !Boolean.TRUE.equals(changeSetData.getDeferredReview())) {
+    if (changeSetData.getForcedReview()
+        && !Boolean.TRUE.equals(changeSetData.getDeferredReview())) {
       reviewer.review(change, administratorUser);
       log.debug("Completed patch set review for change ID: {}", change.getFullChangeId());
       return;
