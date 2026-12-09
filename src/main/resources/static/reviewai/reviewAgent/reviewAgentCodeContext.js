@@ -343,6 +343,11 @@
         this._nativeRoot?.addEventListener('click', this._onMenuClick, true);
         this._promptRoot?.addEventListener('click', this._onChipClick, true);
       }
+      this._nativeRoot?.querySelectorAll('#contextMenu md-menu-item').forEach((item, index) => {
+        if (this._input.contextMenuItems?.[index]?.id === fileType) {
+          item.style.setProperty('--md-menu-item-trailing-space', 'var(--spacing-xl, 16px)');
+        }
+      });
       // Restored turns retain their chips for history, but attachments are one-shot drafts.
       this._contextChips().filter(chip => chip.contextItem.reviewai_consumed)
         .forEach(chip => this._removeItem(chip.contextItem));
