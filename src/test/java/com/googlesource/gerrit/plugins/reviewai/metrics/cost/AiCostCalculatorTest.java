@@ -30,7 +30,7 @@ import org.junit.Test;
 public class AiCostCalculatorTest {
   @Test
   public void calculatesOpenAiCachedInputAndOutputInNanoUsd() {
-    ModelPricing pricing = pricing(AiProviderType.OPENAI, "gpt-6.2-astra");
+    ModelPricing pricing = pricing(AiProviderType.OPENAI, "gpt-6.3-astra");
     TokenUsage usage = new DetailedTokenUsage(12000, 500, 12500, 8000, null);
 
     assertEquals(55_200_000L, AiCostCalculator.calculateNanoUsd(pricing, usage).orElseThrow());
@@ -38,10 +38,10 @@ public class AiCostCalculatorTest {
 
   @Test
   public void calculatesOpenAiCacheWritesOnlyWhenReported() {
-    ModelPricing pricing = pricing(AiProviderType.OPENAI, "gpt-6.2-sol");
+    ModelPricing pricing = pricing(AiProviderType.OPENAI, "gpt-6.3-astra");
     TokenUsage usage = new DetailedTokenUsage(12000, 500, 12500, 8000, 1000);
 
-    assertEquals(14_300_000L, AiCostCalculator.calculateNanoUsd(pricing, usage).orElseThrow());
+    assertEquals(57_200_000L, AiCostCalculator.calculateNanoUsd(pricing, usage).orElseThrow());
   }
 
   @Test
@@ -61,7 +61,7 @@ public class AiCostCalculatorTest {
 
   @Test
   public void switchesToLongContextPricingAboveThreshold() {
-    ModelPricing pricing = pricing(AiProviderType.OPENAI, "gpt-6.2-astra");
+    ModelPricing pricing = pricing(AiProviderType.OPENAI, "gpt-6.3-astra");
 
     assertEquals(
         2_176_000_000L,
@@ -72,9 +72,13 @@ public class AiCostCalculatorTest {
   }
 
   @Test
-  public void calculatesGpt62LongContextCachedInputWritesAndOutput() {
+  public void calculatesOpenAiLongContextCachedInputWritesAndOutput() {
     TokenUsage usage = new DetailedTokenUsage(272001, 500, 272501, 8000, 1000);
 
+    assertEquals(
+        4_264_416_000L,
+        AiCostCalculator.calculateNanoUsd(pricing(AiProviderType.OPENAI, "gpt-6.3-astra"), usage)
+            .orElseThrow());
     assertEquals(
         4_264_416_000L,
         AiCostCalculator.calculateNanoUsd(pricing(AiProviderType.OPENAI, "gpt-6.2-astra"), usage)
@@ -137,6 +141,7 @@ public class AiCostCalculatorTest {
             route(AiProviderType.OPENAI, "gpt-6.1-terra"),
             route(AiProviderType.OPENAI, "gpt-6.2-astra"),
             route(AiProviderType.OPENAI, "gpt-6.2-sol"),
+            route(AiProviderType.OPENAI, "gpt-6.3-astra"),
             route(AiProviderType.OPENAI, "gpt-6-sol"),
             route(AiProviderType.OPENAI, "gpt-6-luna"),
             route(AiProviderType.OPENAI, "gpt-5.6-sol"),

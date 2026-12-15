@@ -1,7 +1,7 @@
 {
   "currency": "USD",
   "unit": "perMillionTokens",
-  "verifiedOn": "2026-11-18",
+  "verifiedOn": "2026-12-15",
   "sources": {
     "OpenAI": "https://developers.openai.com/api/docs/pricing",
     "Gemini": "https://ai.google.dev/gemini-api/docs/pricing",
@@ -9,6 +9,19 @@
     "MoonShot": "https://platform.kimi.ai/docs/pricing"
   },
   "models": [
+    {
+      "provider": "OpenAI",
+      "model": "gpt-6.3-astra",
+      "input": 8,
+      "cachedInput": 0.4,
+      "cacheWrite": 10,
+      "output": 40,
+      "longThreshold": 272000,
+      "longInput": 16,
+      "longCachedInput": 0.8,
+      "longCacheWrite": 20,
+      "longOutput": 60
+    },
     {
       "provider": "OpenAI",
       "model": "gpt-6.2-astra",
